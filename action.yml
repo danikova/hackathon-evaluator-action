@@ -1,0 +1,53 @@
+name: 'Hackathon Evaluator'
+description: 'Run hackathon tasks and send results to backend endpoints.'
+author: 'danikova'
+
+inputs:
+  backend_url:
+    description: 'Base backend custom API URL, e.g. https://host/custom_api/'
+    required: true
+  backend_token:
+    description: 'Optional backend token. If set, sent as Bearer Authorization header.'
+    required: false
+    default: ''
+  timeout_seconds:
+    description: 'Per-task timeout in seconds.'
+    required: false
+    default: '5'
+  python_version:
+    description: 'Python version used for task execution.'
+    required: false
+    default: '3.11'
+  install_requirements:
+    description: 'Install root requirements.txt when present.'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Install dependencies
+      if: ${{ inputs.install_requirements == 'true' }}
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        if [ -f requirements.txt ]; then
+          pip install -r requirements.txt
+        fi
+
+    - name: Evaluate tasks
+      shell: bash
+      env:
+        BACKEND_URL: ${{ inputs.backend_url }}
+        BACKEND_TOKEN: ${{ inputs.backend_token }}
+        TIMEOUT_SECONDS: ${{ inputs.timeout_seconds }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_RUN_ID: ${{ github.run_id }}
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        python "${{ github.action_path }}/scripts/run_evaluation.py"
