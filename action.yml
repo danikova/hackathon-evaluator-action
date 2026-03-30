@@ -6,10 +6,6 @@ inputs:
   backend_url:
     description: 'Base backend custom API URL, e.g. https://host/custom_api/'
     required: true
-  backend_token:
-    description: 'Optional backend token. If set, sent as Bearer Authorization header.'
-    required: false
-    default: ''
   timeout_seconds:
     description: 'Per-task timeout in seconds.'
     required: false
@@ -44,7 +40,6 @@ runs:
       shell: bash
       env:
         BACKEND_URL: ${{ inputs.backend_url }}
-        BACKEND_TOKEN: ${{ inputs.backend_token }}
         TIMEOUT_SECONDS: ${{ inputs.timeout_seconds }}
         GITHUB_REPOSITORY: ${{ github.repository }}
         GITHUB_RUN_ID: ${{ github.run_id }}
